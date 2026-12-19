@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>簡諧運動 Simple Harmonic Motion — 互動式物理簡報</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js" defer></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js" defer></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Briefing style tokens */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+      --viewport-backdrop: #1d1f23;
+
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+      --highlight-soft: #f5e6c4;
+      --positive-soft: #e4f2eb;
+      --error-soft: #fbeae8;
+
+      --font-headline: 'Noto Serif TC', 'Source Serif 4', serif;
+      --font-body: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', 'Noto Sans TC', monospace;
+
+      --rounded: 0.25rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 0.25rem;
+
+      --section-rule: 2px solid var(--outline);
+      --card-border: 1.5px solid var(--outline-variant);
+      --badge-radius: 3px;
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+
+      --positive: #1f6b4a;
+      --warning: #a16207;
+      --focus: #1f4e5f;
+
+      --display-size: 4.125rem;
+      --headline-size: 2.5rem;
+      --subhead-size: 1.45rem;
+      --body-size: 1.25rem;
+      --label-size: 0.95rem;
+
+      --space-xs: 0.375rem;
+      --space-sm: 0.75rem;
+      --space-md: 1.25rem;
+      --space-lg: 1.875rem;
+      --space-xl: 2.75rem;
+      --space-2xl: 4rem;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--viewport-backdrop);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select { font-family: inherit; }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Fullscreen proportional 16:9 stage */
+    #viewport-shell {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: var(--viewport-backdrop);
+    }
+
+    #deck-stage {
+      width: 1920px;
+      height: 1080px;
+      position: relative;
+      background: var(--background);
+      transform-origin: center center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    /* Slide container */
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 46px 72px 86px 72px;
+      display: none;
+      flex-direction: column;
+      background: var(--background);
+    }
+    .slide.active {
+      display: flex;
+      animation: slideFadeIn var(--dur-short) var(--ease-out);
+    }
+
+    @keyframes slideFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Briefing dossier header */
+    .dossier-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+      flex-shrink: 0;
+    }
+    .dossier-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: var(--label-tracking);
+      padding: 0.25rem 0.7rem;
+      border-radius: var(--badge-radius);
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .slide-heading-row {
+      margin-bottom: var(--space-md);
+      flex-shrink: 0;
+    }
+    .slide-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .slide-standfirst {
+      font-family: var(--font-body);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--secondary);
+      margin: 6px 0 0 0;
+    }
+
+    /* Common layout grids inside 1920x1080 */
+    .slide-body {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .cols-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+    .cols-2-eq { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .cols-2-wide-left { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+    .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    /* Cards & panels */
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 0 0 var(--rounded) var(--rounded);
+    }
+    .formula-box {
+      background: var(--surface-container);
+      border-left: 5px solid var(--secondary);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded);
+      font-size: 1.4rem;
+    }
+    .formula-box.gold {
+      border-left-color: var(--primary-container);
+      background: var(--highlight-soft);
+    }
+
+    .card-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--secondary);
+      margin-bottom: var(--space-xs);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title {
+      font-family: var(--font-headline);
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    p, li {
+      font-size: var(--body-size);
+      margin: 0;
+    }
+    ul.clean-list {
+      margin: 0;
+      padding-left: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--secondary);
+      background: var(--surface-container);
+      padding: 2px 8px;
+      border-radius: var(--rounded);
+    }
+
+    /* Controls & buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: var(--rounded);
+      font-weight: 600;
+      font-size: 1.05rem;
+      cursor: pointer;
+      border: 1.5px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover { background: var(--surface-container-high); }
+    .btn.primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn.primary:hover { background: var(--secondary); border-color: var(--secondary); }
+    .btn.active-tab {
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+    .btn.gold {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary-container);
+    }
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-md);
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 170px;
+    }
+    .field-group label {
+      font-family: var(--font-label);
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--secondary);
+      height: 32px;
+      cursor: pointer;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .stat-tile {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: 10px 14px;
+      border-top: 2px solid var(--secondary);
+    }
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+    }
+    .stat-val {
+      font-family: var(--font-label);
+      font-size: 1.45rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    /* Slide 1 Cover specifics */
+    .cover-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: center;
+      min-height: 0;
+    }
+    .cover-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: var(--heading-tracking);
+      margin: 0 0 var(--space-md) 0;
+    }
+    .cover-sub {
+      font-size: 1.55rem;
+      font-weight: 600;
+      color: var(--secondary);
+      margin-bottom: var(--space-lg);
+    }
+    .cover-toc {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .toc-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      text-align: left;
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+    .toc-item:hover { background: var(--surface-container); border-color: var(--secondary); }
+
+    /* Interactive canvases & SVGs */
+    .viz-frame {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    canvas.sim-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Example selector cards (Slide 2) */
+    .example-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .example-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .example-card:hover { background: var(--surface-container); }
+    .example-card.selected {
+      border-color: var(--secondary);
+      background: var(--surface-container);
+      box-shadow: inset 4px 0 0 var(--secondary);
+    }
+
+    /* Position selector pills (Slide 4) */
+    .pos-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 1.12rem;
+    }
+    .pos-table th {
+      font-family: var(--font-label);
+      font-size: 0.95rem;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: var(--section-rule);
+      color: var(--on-surface-variant);
+    }
+    .pos-table td {
+      padding: 12px;
+      border-bottom: 1px solid var(--outline-variant);
+      font-variant-numeric: tabular-nums;
+    }
+    .pos-table tr.active-row {
+      background: var(--highlight-soft);
+      font-weight: 600;
+    }
+
+    /* Quiz styling (Slide 10) */
+    .quiz-option {
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: var(--rounded);
+      border: 1.5px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      font-size: 1.08rem;
+      cursor: pointer;
+      margin-bottom: 8px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-option:hover { background: var(--surface-container); }
+    .quiz-option.correct {
+      background: var(--positive-soft);
+      border-color: var(--positive);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+    .quiz-option.wrong {
+      background: var(--error-soft);
+      border-color: var(--error);
+      color: var(--on-surface);
+    }
+
+    /* Bottom presenter dock inside 1920x1080 */
+    #deck-dock {
+      position: absolute;
+      left: 72px;
+      right: 72px;
+      bottom: 20px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--outline-variant);
+      padding-top: 8px;
+      z-index: 30;
+      background: var(--background);
+    }
+    .dock-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dock-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dot-btn:hover { background: var(--surface-container); }
+    .dot-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .tag-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: var(--rounded);
+      background: var(--highlight-soft);
+      color: var(--tertiary);
+      font-family: var(--font-label);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    @media (max-width: 640px) {
+      .dock-dots { gap: 4px; }
+      .dot-btn { width: 28px; height: 28px; font-size: 0.8rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+<div id="viewport-shell">
+  <main id="deck-stage" aria-label="簡諧運動互動式簡報">
+
+    <!-- ==================== SLIDE 1: COVER ==================== -->
+    <section class="slide active" data-slide="1" aria-label="封面">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">ELECTIVE PHYSICS I</span>
+          <span class="dossier-meta">週期運動 ・ 第 4 / 5 章核心單元</span>
+        </div>
+        <span class="dossier-meta">SLIDE 01 / 10</span>
+      </div>
+
+      <div class="cover-grid">
+        <div>
+          <span class="tag-badge">互動式教學簡報 ・ 16:9 教學畫布</span>
+          <h1 class="cover-title">簡諧運動<br>Simple Harmonic Motion</h1>
+          <p class="cover-sub">從自然界的往復振盪到等速圓周投影的定量描述</p>
+          <p style="max-width: 52ch; color: var(--on-surface-variant); margin-bottom: var(--space-md);">
+            為什麼鐘擺、吉他弦與理想彈簧的往返運動都能用同一組三角函數精準預測？本簡報依循「生活實例 → 受力定義 $F = -kx$ → 定性特徵 → 圓周投影定量分析 → 函數圖形 → 小角度單擺」脈絡，結合即時物理模擬逐頁探索。
+          </p>
+          <div class="control-row" style="margin-bottom: var(--space-md);">
+            <button type="button" class="btn primary" onclick="goToSlide(2)">
+              開始課程簡報 <i data-lucide="arrow-right" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn" onclick="toggleCoverAnim()">
+              <i data-lucide="pause" aria-hidden="true"></i> <span id="cover-anim-label">暫停預覽動畫</span>
+            </button>
+          </div>
+          <div class="cover-toc">
+            <button type="button" class="toc-item" onclick="goToSlide(2)"><span class="index-num">02</span> 生活中的週期振盪</button>
+            <button type="button" class="toc-item" onclick="goToSlide(3)"><span class="index-num">03</span> 基本定義 $F = -kx$</button>
+            <button type="button" class="toc-item" onclick="goToSlide(4)"><span class="index-num">04</span> 定性特徵與對稱性</button>
+            <button type="button" class="toc-item" onclick="goToSlide(5)"><span class="index-num">05</span> 圓周投影與參考圓</button>
+            <button type="button" class="toc-item" onclick="goToSlide(6)"><span class="index-num">06</span> 運動方程式與週期</button>
+            <button type="button" class="toc-item" onclick="goToSlide(7)"><span class="index-num">07</span> $x$-$v$-$a$ 函數圖形</button>
+            <button type="button" class="toc-item" onclick="goToSlide(8)"><span class="index-num">08</span> 小角度單擺推導</button>
+            <button type="button" class="toc-item" onclick="goToSlide(9)"><span class="index-num">09</span> 範例與自我評量</button>
+          </div>
+        </div>
+
+        <div class="viz-frame" style="height: 740px; padding: var(--space-md);">
+          <div class="card-kicker"><i data-lucide="activity" aria-hidden="true"></i> LIVE PREVIEW ・ 水平彈簧與參考圓同步投影</div>
+          <canvas id="canvas-cover" class="sim-canvas" width="760" height="640" style="min-height: 620px;"></canvas>
+          <div style="display:flex; justify-content: space-between; font-family: var(--font-label); font-size: 0.9rem; color: var(--on-surface-variant); border-top: 1px solid var(--outline-variant); padding-top: 8px;">
+            <span>回復力 $F = -kx$</span>
+            <span>參考圓投影 $x = R\cos(\omega t)$</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2: EVERYDAY EXAMPLES ==================== -->
+    <section class="slide" data-slide="2" aria-label="生活中的例子">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">02 ・ PHENOMENA</span>
+          <span class="dossier-meta">生活觀察與理想化模型</span>
+        </div>
+        <span class="dossier-meta">SLIDE 02 / 10</span>
+      </div>
+
+      <div class="slide-heading-row">
+        <h2 class="slide-title">生活中的振盪現象：都在「平衡位置」附近來回折返</h2>
+        <p class="slide-standfirst">真實世界的振動多半受阻力衰減；但小振幅下，它們的規律皆近似於最基本的「簡諧運動」</p>
+      </div>
+
+      <div class="slide-body cols-2">
+        <div style="display:flex; flex-direction:column; gap: var(--space-md);">
+          <div class="example-grid">
+            <button type="button" class="example-card selected" id="ex-card-0" onclick="selectExample(0)">
+              <span class="index-num">實例 01</span>
+              <strong style="font-size: 1.3rem;">水平理想彈簧伸縮</strong>
+              <span style="color: var(--on-surface-variant); font-size: 1.05rem;">符合虎克定律的經典簡諧運動模型</span>
+            </button>
+            <button type="button" class="example-card" id="ex-card-1" onclick="selectExample(1)">
+              <span class="index-num">實例 02</span>
+              <strong style="font-size: 1.3rem;">鐘擺的來回擺動</strong>
+              <span style="color: var(--on-surface-variant); font-size: 1.05rem;">小擺角下近似簡諧，具等時性</span>
+            </button>
+            <button type="button" class="example-card" id="ex-card-2" onclick="selectExample(2)">
+              <span class="index-num">實例 03</span>
+              <strong style="font-size: 1.3rem;">吉他弦與鼓面振動</strong>
+              <span style="color: var(--on-surface-variant); font-size: 1.05rem;">小振幅彈性恢復產生聲波週期振動</span>
+            </button>
+            <button type="button" class="example-card" id="ex-card-3" onclick="selectExample(3)">
+              <span class="index-num">實例 04</span>
+              <strong style="font-size: 1.3rem;">地震波地表震動</strong>
+              <span style="color: var(--on-surface-variant); font-size: 1.05rem;">振幅愈大代表震動愈劇烈、能量愈強</span>
+            </button>
+          </div>
+
+          <div class="figure-card" id="example-detail-box" style="flex:1; justify-content: space-between;">
+            <div>
+              <div class="card-kicker" id="ex-kicker">實例分析 ・ 水平理想彈簧</div>
+              <h3 class="card-title" id="ex-title">光滑水平面上連接彈簧的木塊</h3>
+              <p id="ex-desc" style="margin-bottom: var(--space-sm);">木塊在不振動時停於原長位置（平衡點 $x=0$）。拉長或壓縮後放手，彈力恆把木塊拉向平衡位置，在光滑無摩擦的理想狀況下往復進行簡諧運動。</p>
+            </div>
+            <div class="aside-box">
+              <strong>核心判斷原則：</strong>並非所有週期性往復運動都是簡諧運動！唯有當物體所受「回復力與偏離平衡點的位移成正比、方向相反」時，才是嚴格的簡諧運動。
+            </div>
+          </div>
+        </div>
+
+        <div class="viz-frame" style="padding: var(--space-md);">
+          <div class="card-kicker"><i data-lucide="eye" aria-hidden="true"></i> 動態示意 ・ 切換左側實例觀察「平衡位置」與「振幅」</div>
+          <canvas id="canvas-examples" class="sim-canvas" width="840" height="620" style="min-height: 580px;"></canvas>
+          <div style="display:flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--outline-variant); padding-top: 10px;">
+            <span id="ex-physics-tag" style="font-family: var(--font-label); font-size: 0.98rem; color: var(--secondary); font-weight: 600;">平衡位置：彈簧原長處 (F = 0)</span>
+            <span class="tag-badge">振幅愈大 ⇔ 振動能量愈強</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3: DEFINITION F = -kx ==================== -->
+    <section class="slide" data-slide="3" aria-label="基本定義 F = -kx">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">03 ・ DEFINITION</span>
+          <span class="dossier-meta">簡諧運動的動力學本質</span>
+        </div>
+        <span class="dossier-meta">SLIDE 03 / 10</span>
+      </div>
+
+      <div class="slide-heading-row">
+        <h2 class="slide-title">基本定義：受力滿足 $\vec{F} = -k\vec{x}$ 就是簡諧運動</h2>
+        <p class="slide-standfirst">物體在一直線上來回運動，若回復力與相對於平衡點的位置坐標成正比且方向相反，即為 SHM</p>
+      </div>
+
+      <div class="slide-body cols-2">
+        <div style="display:flex; flex-direction:column; gap: var(--space-md);">
+          <div class="formula-box gold">
+            <div style="font-family: var(--font-label); font-size: 0.9rem; color: var(--tertiary); font-weight: 700; margin-bottom: 6px;">簡諧運動判別式（恢復力條件）</div>
+            $$\vec{F} = -k\vec{x} \quad \Longleftrightarrow \quad \vec{a} = -\frac{k}{m}\vec{x}$$
+          </div>
+
+          <div class="figure-card" style="gap: 12px;">
+            <h3 class="card-title">解析式中的三個關鍵物理意義</h3>
+            <ul class="clean-list">
+              <li><strong>位移 $x$ 的起點：</strong>以<strong>平衡位置（$F=0$）</strong>為坐標原點 $O$，向右為正（$x &gt; 0$）、向左為負（$x &lt; 0$）。</li>
+              <li><strong>「負號」的含意：</strong>表示<strong>回復力的方向恆與位移方向相反</strong>，永遠企圖將物體拉回平衡點（不是 $k$ 為負數）。</li>
+              <li><strong>比例常數 $k$：</strong>不限於彈簧力常數！凡是合力滿足 $F = -kx$（如小角度單擺的 $k = \frac{mg}{\ell}$），皆作簡諧運動。</li>
+            </ul>
+          </div>
+
+          <div class="aside-box">
+            <div class="control-row">
+              <div class="field-group" style="flex:1;">
+                <label for="slider-s3-x"><span>手動拖曳位置 $x$ (cm)</span><span id="val-s3-x">+30 cm</span></label>
+                <input type="range" id="slider-s3-x" min="-40" max="40" step="1" value="30" oninput="updateSlide3()">
+              </div>
+              <div class="field-group" style="flex:1;">
+                <label for="slider-s3-k"><span>力常數 $k$ (N/m)</span><span id="val-s3-k">20 N/m</span></label>
+                <input type="range" id="slider-s3-k" min="10" max="50" step="5" value="20" oninput="updateSlide3()">
+              </div>
+              <button type="button" class="btn primary" id="btn-s3-release" onclick="toggleSlide3Release()">放手自由振盪</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="viz-frame" style="padding: var(--space-md);">
+          <div class="card-kicker"><i data-lucide="move-horizontal" aria-hidden="true"></i> 互動實驗室 ・ 觀察位移 $\vec{x}$ 與回復力 $\vec{F}$ 永遠反向</div>
+          <canvas id="canvas-s3" class="sim-canvas" width="860" height="470" style="min-height: 440px;"></canvas>
+          <div class="stat-grid" style="margin-top: var(--space-sm);">
+            <div class="stat-tile">
+              <div class="stat-label">位置坐標 $x$</div>
+              <div class="stat-val" id="stat-s3-x">+0.30 m</div>
+            </div>
+            <div class="stat-tile" style="border-top-color: var(--data-4);">
+              <div class="stat-label">回復力 $F = -kx$</div>
+              <div class="stat-val" id="stat-s3-f">-6.00 N</div>
+            </div>
+            <div class="stat-tile" style="border-top-color: var(--data-3);">
+              <div class="stat-label">加速度 $a = F/m$ ($m=1\text{ kg}$)</div>
+              <div class="stat-val" id="stat-s3-a">-6.00 m/s²</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4: QUALITATIVE DESCRIPTION ==================== -->
+    <section class="slide" data-slide="4" aria-label="定性描述與特徵">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">04 ・ QUALITATIVE</span>
+          <span class="dossier-meta">端點、平衡點與運動對稱性</span>
+        </div>
+        <span class="dossier-meta">SLIDE 04 / 10</span>
+      </div>
+
+      <div class="slide-heading-row">
+        <h2 class="slide-title">簡諧運動的定性描述：端點折返與平衡點加速特徵</h2>
+        <p class="slide-standfirst">越靠近端點，彈簧形變愈大、受力與加速度愈大；通過平衡點時，速度量值達到最大</p>
+      </div>
+
+      <div class="slide-body cols-2-wide-left">
+        <div class="viz-frame" style="padding: var(--space-md);">
+          <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <span class="card-kicker" style="margin:0;"><i data-lucide="compass" aria-hidden="true"></i> 點擊下方五個特徵位置檢視向量</span>
+            <button type="button" class="btn" onclick="toggleSlide4Play()" id="btn-s4-play">連續振盪</button>
+          </div>
+          <canvas id="canvas-s4" class="sim-canvas" width="900" height="470" style="min-height: 440px;"></canvas>
+          <div class="control-row" style="justify-content: space-between; margin-top: var(--space-sm);">
+            <button type="button" class="btn" id="s4-pos-0" onclick="setSlide4Pos(0)">左端點 $-R$</button>
+            <button type="button" class="btn" id="s4-pos-1" onclick="setSlide4Pos(1)">左側 $-R/2$</button>
+            <button type="button" class="btn active-tab" id="s4-pos-2" onclick="setSlide4Pos(2)">平衡點 $0$</button>
+            <button type="button" class="btn" id="s4-pos-3" onclick="setSlide4Pos(3)">右側 $+R/2$</button>
+            <button type="button" class="btn" id="s4-pos-4" onclick="setSlide4Pos(4)">右端點 $+R$</button>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap: var(--space-md);">
+          <div class="figure-card">
+            <h3 class="card-title">五大位置物理量比較</h3>
+            <table class="pos-table">
+              <thead>
+                <tr>
+                  <th>位置</th>
+                  <th>回復力 $F$</th>
+                  <th>加速度 $a$</th>
+                  <th>速率 $|v|$</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr id="row-s4-0"><td>左端點 ($-R$)</td><td>$+kR$（向右最大）</td><td>最大（向右）</td><td><strong>$0$（折返點）</strong></td></tr>
+                <tr id="row-s4-1"><td>左側 ($x &lt; 0$)</td><td>$&gt; 0$（指向 $O$）</td><td>指向 $O$</td><td>持續加速／減速</td></tr>
+                <tr id="row-s4-2" class="active-row"><td>平衡點 ($x = 0$)</td><td><strong>$0$</strong></td><td><strong>$0$</strong></td><td><strong>最大 ($v_{\max}$)</strong></td></tr>
+                <tr id="row-s4-3"><td>右側 ($x &gt; 0$)</td><td>$&lt; 0$（指向 $O$）</td><td>指向 $O$</td><td>持續減速／加速</td></tr>
+                <tr id="row-s4-4"><td>右端點 ($+R$)</td><td>$-kR$（向左最大）</td><td>最大（向左）</td><td><strong>$0$（折返點）</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="aside-box">
+            <h4 style="margin:0 0 8px 0; font-size: 1.2rem;">對稱性與週期路徑長</h4>
+            <ul class="clean-list">
+              <li><strong>振幅 $R$：</strong>物體離開平衡點的最大距離，決定振動強弱與總能量。</li>
+              <li><strong>一個週期 $T$：</strong>完成一次完整振動（如 $+R \to 0 \to -R \to 0 \to +R$），總路徑長為 <strong>$4R$</strong>。</li>
+              <li><strong>非等加速運動：</strong>因加速度 $a = -\frac{k}{m}x$ 隨位置變化，切勿誤用等加速度公式！</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5: CIRCULAR PROJECTION ==================== -->
+    <section class="slide" data-slide="5" aria-label="定量分析：等速圓周運動投影">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">05 ・ QUANTITATIVE</span>
+          <span class="dossier-meta">參考圓 (Reference Circle) 投影法</span>
+        </div>
+        <span class="dossier-meta">SLIDE 05 / 10</span>
+      </div>
+
+      <div class="slide-heading-row">
+        <h2 class="slide-title">定量分析：等速圓周運動在直徑上的投影就是簡諧運動</h2>
+        <p class="slide-standfirst">以平行光垂直照射作等速圓周運動的質點 $P$，其在 $x$ 軸上的投影點 $Q$ 位置、速度與加速度完全同步</p>
+      </div>
+
+      <div class="slide-body cols-2-wide-left">
+        <div class="viz-frame" style="padding: var(--space-md);">
+          <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <div class="control-row" style="gap:8px;">
+              <button type="button" class="btn active-tab" id="proj-mode-x" onclick="setProjMode('x')">位置投影 $x$</button>
+              <button type="button" class="btn" id="proj-mode-v" onclick="setProjMode('v')">速度投影 $v_x$</button>
+              <button type="button" class="btn" id="proj-mode-a" onclick="setProjMode('a')">加速度投影 $a_x$</button>
+            </div>
+            <button type="button" class="btn primary" id="btn-s5-play" onclick="toggleSlide5Play()">暫停</button>
+          </div>
+          <canvas id="canvas-s5" class="sim-canvas" width="900" height="540" style="min-height: 500px;"></canvas>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap: var(--space-md);">
+          <div class="figure-card" style="gap: 12px;">
+            <div class="card-kicker">參考圓（半徑 $R$、角速率 $\omega$）對應關係</div>
+            <p>設 $t=0$ 時質點 $P$ 位在 $(R, 0)$，經 $t$ 秒逆時針轉過角度 $\theta = \omega t$：</p>
+            <div class="formula-box">
+              $$x = R\cos(\omega t)$$
+            </div>
+            <div class="formula-box" style="border-left-color: var(--data-2);">
+              $$v_x = -v\sin\theta = -R\omega\sin(\omega t)$$
+            </div>
+            <div class="formula-box" style="border-left-color: var(--data-4);">
+              $$a_x = -a_c\cos\theta = -R\omega^2\cos(\omega t) = -\omega^2 x$$
+            </div>
+          </div>
+
+          <div class="aside-box">
+            <div class="field-group" style="margin-bottom: 10px;">
+              <label for="slider-s5-theta"><span>手動調整旋轉角度 $\theta = \omega t$</span><span id="val-s5-theta">45°</span></label>
+              <input type="range" id="slider-s5-theta" min="0" max="360" step="1" value="45" oninput="scrubSlide5Theta(this.value)">
+            </div>
+            <p style="font-size: 1.08rem;"><strong>關鍵連結：</strong>投影加速度 $a_x = -\omega^2 x$ 乘上質量 $m$，得 $F_x = ma_x = -m\omega^2 x$，完美符合簡諧運動定義 $F = -kx$！</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6: EQUATIONS & PERIOD ==================== -->
+    <section class="slide" data-slide="6" aria-label="運動方程式與週期公式">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">06 ・ EQUATIONS & PERIOD</span>
+          <span class="dossier-meta">角頻率、週期與極值推導</span>
+        </div>
+        <span class="dossier-meta">SLIDE 06 / 10</span>
+      </div>
+
+      <div class="slide-heading-row">
+        <h2 class="slide-title">從 $F = -kx$ 推導彈簧週期 $T = 2\pi\sqrt{m/k}$</h2>
+        <p class="slide-standfirst">比對簡諧運動力學條件與圓周投影加速度，立刻求出角頻率 $\omega$ 與週期 $T$</p>
+      </div>
+
+      <div class="slide-body cols-2-eq">
+        <div style="display:flex; flex-direction:column; gap: var(--space-md);">
+          <div class="figure-card" style="gap: 12px;">
+            <span class="index-num" style="align-self: flex-start;">STEP 1 ・ 聯立推導</span>
+            <p>由投影得出 $a_x = -\omega^2 x$，代入牛頓第二運動定律：</p>
+            <div class="formula-box">
+              $$F_x = ma_x = -m\omega^2 x$$
+            </div>
+            <p>對照彈簧回復力 $F_x = -kx$，可得比例常數 $k = m\omega^2$：</p>
+            <div class="formula-box gold">
+              $$\omega = \sqrt{\frac{k}{m}} = \frac{2\pi}{T} \implies T = 2\pi\sqrt{\frac{m}{k}}$$
+            </div>
+          </div>
+
+          <div class="aside-box">
+            <h4 style="margin:0 0 8px 0; font-size: 1.2rem;">兩大重要結論（常考觀念）</h4>
+            <ul class="clean-list">
+              <li><strong>週期與振幅 $R$ 無關：</strong>振幅大時，速度更快，走完 $4R$ 所需時間相同（等時性）。</li>
+              <li><strong>週期與重力加速度 $g$ 無關：</strong>同一彈簧裝置移至月球或外太空，週期 $T$ 完全不變。</li>
+              <li><strong>極值公式：</strong>$v_{\max} = R\omega = R\sqrt{\frac{k}{m}}$；$a_{\max} = R\omega^2 = \frac{kR}{m}$。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="figure-card" style="justify-content: space-between;">
+          <div>
+            <div class="card-kicker"><i data-lucide="sliders-horizontal" aria-hidden="true"></i> 參數實驗台 ・ 即時計算彈簧 SHM 物理量</div>
+            <h3 class="card-title">調整質量 $m$、力常數 $k$ 與振幅 $R$</h3>
+            <div style="display:flex; flex-direction:column; gap: 12px; margin-top: var(--space-sm);">
+              <div class="field-group">
+                <label for="slider-s6-m"><span>木塊質量 $m$ (kg)</span><span id="val-s6-m">1.0 kg</span></label>
+                <input type="range" id="slider-s6-m" min="0.5" max="5.0" step="0.5" value="1.0" oninput="updateSlide6()">
+              </div>
+              <div class="field-group">
+                <label for="slider-s6-k"><span>彈簧力常數 $k$ (N/m)</span><span id="val-s6-k">100 N/m</span></label>
+                <input type="range" id="slider-s6-k" min="25" max="250" step="25" value="100" oninput="updateSlide6()">
+              </div>
+              <div class="field-group">
+                <label for="slider-s6-r"><span>振幅 $R$ (m)</span><span id="val-s6-r">0.50 m</span></label>
+                <input type="range" id="slider-s6-r" min="0.1" max="1.0" step="0.1" value="0.5" oninput="updateSlide6()">
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: var(--space-md);">
+            <div class="stat-tile">
+              <div class="stat-label">角頻率 $\omega = \sqrt{k/m}$</div>
+              <div class="stat-val" id="out-s6-w">10.00 rad/s</div>
+            </div>
+            <div class="stat-tile" style="border-top-color: var(--primary-container);">
+              <div class="stat-label">週期 $T = 2\pi\sqrt{m/k}$</div>
+              <div class="stat-val" id="out-s6-t">0.628 s</div>
+            </div>
+            <div class="stat-tile" style="border-top-color: var(--data-2);">
+              <div class="stat-label">最大速率 $v_{\max} = R\omega$</div>
+              <div class="stat-val" id="out-s6-vmax">5.00 m/s</div>
+            </div>
+            <div class="stat-tile" style="border-top-color: var(--data-4);">
+              <div class="stat-label">最大加速度 $a_{\max} = R\omega^2$</div>
+              <div class="stat-val" id="out-s6-amax">50.0 m/s²</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 7: FUNCTION GRAPHS ==================== -->
+    <section class="slide" data-slide="7" aria-label="函數圖形">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">07 ・ FUNCTION GRAPHS</span>
+          <span class="dossier-meta">位置、速度與加速度的時間函數</span>
+        </div>
+        <span class="dossier-meta">SLIDE 07 / 10</span>
+      </div>
+
+      <div class="slide-heading-row">
+        <h2 class="slide-title">函數圖形比較：$x(t)$、$v_x(t)$、$a_x(t)$ 的相位關係</h2>
+        <p class="slide-standfirst">起始位置不同僅改變「相位角 $\phi$」；三者週期相同，加速度永遠與位移反相</p>
+      </div>
+
+      <div class="slide-body cols-2-wide-left">
+        <div class="viz-frame" style="padding: var(--space-md);">
+          <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom: 8px;">
+            <span class="card-kicker" style="margin:0;"><i data-lucide="line-chart" aria-hidden="true"></i> 同步波形圖（$0 \to 2T$）</span>
+            <div class="control-row" style="gap: 8px;">
+              <button type="button" class="btn active-tab" id="btn-phi-0" onclick="setPhase(0)">$\phi = 0$（從端點 $+R$ 釋放）</button>
+              <button type="button" class="btn" id="btn-phi-90" onclick="setPhase(-90)">$\phi = -\frac{\pi}{2}$（從平衡點向正方向）</button>
+            </div>
+          </div>
+          <canvas id="canvas-s7" class="sim-canvas" width="940" height="530" style="min-height: 490px;"></canvas>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap: var(--space-md);">
+          <div class="aside-box">
+            <div class="field-group">
+              <label for="slider-s7-t"><span>時間檢視遊標 $t / T$</span><span id="val-s7-t">0.25 T</span></label>
+              <input type="range" id="slider-s7-t" min="0" max="2" step="0.01" value="0.25" oninput="updateSlide7Cursor(this.value)">
+            </div>
+            <div class="stat-grid" style="margin-top: 12px;">
+              <div class="stat-tile" style="border-top-color: var(--data-1);">
+                <div class="stat-label">位置 $x / R$</div>
+                <div class="stat-val" id="out-s7-x">0.00</div>
+              </div>
+              <div class="stat-tile" style="border-top-color: var(--data-2);">
+                <div class="stat-label">速度 $v_x / v_{\max}$</div>
+                <div class="stat-val" id="out-s7-v">-1.00</div>
+              </div>
+              <div class="stat-tile" style="border-top-color: var(--data-4);">
+                <div class="stat-label">加速度 $a_x / a_{\max}$</div>
+                <div class="stat-val" id="out-s7-a">0.00</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="figure-card" style="gap: 10px; flex:1;">
+            <h3 class="card-title">看圖必備三重點</h3>
+            <ul class="clean-list">
+              <li><strong>相角差：</strong>$x = R\cos(\omega t + \phi)$，$v_x$ 領先 $x$ $\frac{\pi}{2}$（$1/4$ 週期），$a_x$ 領先 $v_x$ $\frac{\pi}{2}$。</li>
+              <li><strong>完全反相：</strong>因為 $a_x = -\omega^2 x$，$a_x$-$t$ 圖形與 $x$-$t$ 圖形上下完全鏡射倒置。</li>
+              <li><strong>斜率意義：</strong>$x$-$t$ 圖各點切線斜率即為該時刻速度 $v_x$；端點處斜率為 $0$，平衡點斜率量值最大。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 8: SIMPLE PENDULUM ==================== -->
+    <section class="slide" data-slide="8" aria-label="單擺的例子">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">08 ・ SIMPLE PENDULUM</span>
+          <span class="dossier-meta">小角度單擺的近似推導與模擬</span>
+        </div>
+        <span class="dossier-meta">SLIDE 08 / 10</span>
+      </div>
+
+      <div class="slide-heading-row">
+        <h2 class="slide-title">小角度單擺運動：當 $\theta$ 很小時，$\sin\theta \approx x / \ell$</h2>
+        <p class="slide-standfirst">伽利略發現小擺角單擺具有等時性；切線重力分力提供了近似的簡諧運動回復力</p>
+      </div>
+
+      <div class="slide-body cols-2">
+        <div style="display:flex; flex-direction:column; gap: var(--space-md);">
+          <div class="figure-card" style="gap: 10px;">
+            <h3 class="card-title">受力分析與等效彈性常數</h3>
+            <p>擺長 $\ell$、質量 $m$ 的單擺，切線回復力由重力分量提供：</p>
+            <div class="formula-box">
+              $$F = -mg\sin\theta \approx -mg\frac{x}{\ell} = -\left(\frac{mg}{\ell}\right)x$$
+            </div>
+            <p>代入 $T = 2\pi\sqrt{m/k}$，其中等效常數 $k = \frac{mg}{\ell}$：</p>
+            <div class="formula-box gold">
+              $$T = 2\pi\sqrt{\frac{m}{mg/\ell}} = 2\pi\sqrt{\frac{\ell}{g}}$$
+            </div>
+            <ul class="clean-list" style="margin-top: 4px;">
+              <li><strong>關鍵條件：</strong>僅限<strong>小擺角（一般 $\theta &lt; 5^\circ$～$10^\circ$）</strong>近似成立；大擺角時並非嚴格簡諧運動。</li>
+              <li><strong>影響因素：</strong>週期只與<strong>擺長 $\ell$</strong> 與<strong>重力加速度 $g$</strong> 有關，與擺錘質量 $m$ 無關。</li>
+            </ul>
+          </div>
+
+          <div class="aside-box">
+            <div class="control-row">
+              <div class="field-group" style="flex:1;">
+                <label for="slider-s8-l"><span>擺長 $\ell$ (m)</span><span id="val-s8-l">1.0 m</span></label>
+                <input type="range" id="slider-s8-l" min="0.4" max="2.5" step="0.1" value="1.0" oninput="updateSlide8()">
+              </div>
+              <div class="field-group" style="flex:1;">
+                <label for="select-s8-g"><span>重力環境 $g$</span></label>
+                <select id="select-s8-g" onchange="updateSlide8()" style="min-height: 36px; padding: 4px 8px; border-radius: var(--rounded); border: 1px solid var(--outline-variant); background: var(--surface-container-low); font-size: 1rem;">
+                  <option value="9.8">地球表面 (9.8 m/s²)</option>
+                  <option value="1.63">月球表面 (1.63 m/s² ≈ g/6)</option>
+                  <option value="3.72">火星表面 (3.72 m/s²)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="viz-frame" style="padding: var(--space-md);">
+          <div style="display:flex; justify-content: space-between; align-items:center;">
+            <span class="card-kicker" style="margin:0;"><i data-lucide="clock" aria-hidden="true"></i> 單擺即時擺動模擬（重力分力 $mg\sin\theta$）</span>
+            <span class="stat-val" id="out-s8-t" style="font-size: 1.35rem; color: var(--secondary);">T = 2.01 s</span>
+          </div>
+          <canvas id="canvas-s8" class="sim-canvas" width="820" height="530" style="min-height: 490px;"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 9: WORKED EXAMPLE ==================== -->
+    <section class="slide" data-slide="9" aria-label="經典例題解析">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">09 ・ WORKED EXAMPLE</span>
+          <span class="dossier-meta">課本範例 4-13 與地月對比應用</span>
+        </div>
+        <span class="dossier-meta">SLIDE 09 / 10</span>
+      </div>
+
+      <div class="slide-heading-row">
+        <h2 class="slide-title">實戰應用：水平彈簧計算與「地球 vs. 月球」實驗對比</h2>
+        <p class="slide-standfirst">運用週期公式與參考圓角度比例，快速求出彈力與運動所需時間</p>
+      </div>
+
+      <div class="slide-body cols-2-eq">
+        <div class="figure-card" style="justify-content: space-between;">
+          <div>
+            <span class="index-num">課本範例 4-13</span>
+            <h3 class="card-title" style="margin-top: 8px;">水平彈簧木塊問題</h3>
+            <p style="background: var(--surface-container); padding: 14px; border-radius: var(--rounded); margin-bottom: var(--space-md);">
+              光滑平面上，質量 $m = 1\text{ kg}$ 的木塊連接輕彈簧作簡諧運動，已知振幅 $R = 50\text{ cm} = 0.5\text{ m}$，週期 $T = \frac{\pi}{5}\text{ s}$。試求：
+              (1) 彈簧力常數 $k$？ (2) 端點時彈力量值？ (3) 距平衡點 $25\text{ cm}$ 處移至平衡點的最少時間？
+            </p>
+            <div class="control-row" style="margin-bottom: var(--space-md);">
+              <button type="button" class="btn primary" onclick="revealExampleStep(1)">顯示 (1) 解法</button>
+              <button type="button" class="btn primary" onclick="revealExampleStep(2)">顯示 (2) 解法</button>
+              <button type="button" class="btn primary" onclick="revealExampleStep(3)">顯示 (3) 參考圓法</button>
+            </div>
+            <div id="ex-solution-box" class="aside-box" style="min-height: 220px;">
+              <p style="color: var(--on-surface-variant);">請點擊上方按鈕，逐步展開詳細推導與解答。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="figure-card" style="justify-content: space-between;">
+          <div>
+            <span class="index-num">觀念思考題</span>
+            <h3 class="card-title" style="margin-top: 8px;">從地球移至月球，週期如何變化？</h3>
+            <p style="margin-bottom: var(--space-md);">若將「彈簧簡諧運動裝置（$T_1$）」與「小角度單擺裝置（$T_2$）」同時從地球表面移至重力加速度約為 $\frac{1}{6}g$ 的月球表面：</p>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); margin-bottom: var(--space-md);">
+              <div class="aside-box">
+                <strong style="color: var(--secondary); font-size: 1.2rem;">1. 彈簧振子 ($T_1$)</strong>
+                <p style="margin-top: 6px;">由 $T_1 = 2\pi\sqrt{\frac{m}{k}}$，公式不含 $g$，故月球上的週期 <strong>不變</strong>。</p>
+              </div>
+              <div class="aside-box">
+                <strong style="color: var(--tertiary); font-size: 1.2rem;">2. 小角度單擺 ($T_2$)</strong>
+                <p style="margin-top: 6px;">由 $T_2 = 2\pi\sqrt{\frac{\ell}{g}}$，月球重力為 $\frac{1}{6}g$，故週期變為地球上的 <strong>$\sqrt{6}$ 倍（變慢）</strong>。</p>
+              </div>
+            </div>
+          </div>
+          <div class="viz-frame" style="height: 260px; padding: 10px;">
+            <canvas id="canvas-s9" class="sim-canvas" width="760" height="230" style="min-height: 220px;"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 10: SUMMARY & QUIZ ==================== -->
+    <section class="slide" data-slide="10" aria-label="總整理與自我檢核">
+      <div class="dossier-bar">
+        <div class="dossier-left">
+          <span class="dossier-pill">10 ・ SYNTHESIS & QUIZ</span>
+          <span class="dossier-meta">核心公式總覽與即時概念檢測</span>
+        </div>
+        <span class="dossier-meta">SLIDE 10 / 10</span>
+      </div>
+
+      <div class="slide-heading-row">
+        <h2 class="slide-title">重點總整理與自我檢核</h2>
+        <p class="slide-standfirst">掌握「一對一投影對應」與「回復力條件」，就掌握了所有簡諧運動問題</p>
+      </div>
+
+      <div class="slide-body cols-2">
+        <div style="display:flex; flex-direction:column; gap: var(--space-md);">
+          <div class="figure-card" style="gap: 10px;">
+            <h3 class="card-title">三大核心公式總表</h3>
+            <table class="pos-table">
+              <thead>
+                <tr><th>項目</th><th>核心方程式</th><th>關鍵條件</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>SHM 定義</strong></td><td>$F = -kx$ 、 $a = -\omega^2 x$</td><td>回復力與位移成正比反向</td></tr>
+                <tr><td><strong>運動函數</strong></td><td>$x = R\cos\omega t$ 、 $v_x = -R\omega\sin\omega t$</td><td>$v_{\max}=R\omega$、$a_{\max}=R\omega^2$</td></tr>
+                <tr><td><strong>彈簧週期</strong></td><td>$T = 2\pi\sqrt{\frac{m}{k}}$</td><td>與振幅 $R$、重力 $g$ 無關</td></tr>
+                <tr><td><strong>單擺週期</strong></td><td>$T = 2\pi\sqrt{\frac{\ell}{g}}$</td><td>小擺角近似，與質量 $m$ 無關</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="aside-box">
+            <strong>一對一對應金鑰：</strong>「等速圓周運動的投影」、「水平彈簧的振動」與「小擺幅的單擺」三者在 $x$ 軸上的位移隨時間變化規律<strong>完全一致</strong>！
+          </div>
+        </div>
+
+        <div class="figure-card" style="justify-content: space-between;">
+          <div>
+            <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom: 10px;">
+              <span class="card-kicker" style="margin:0;"><i data-lucide="check-circle-2" aria-hidden="true"></i> 隨堂快篩測驗</span>
+              <span id="quiz-score-badge" class="tag-badge">已作答 0 / 3 題</span>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+              <p style="font-weight: 600; margin-bottom: 6px;">Q1. 在 $a = -\frac{k}{m}x$ 中，負號代表什麼物理含意？</p>
+              <button type="button" class="quiz-option" onclick="answerQuiz(1, false, this)">A. 力常數 $k$ 必須為負數</button>
+              <button type="button" class="quiz-option" onclick="answerQuiz(1, true, this)">B. 回復力與加速度方向恆與位移方向相反</button>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+              <p style="font-weight: 600; margin-bottom: 6px;">Q2. 木塊作簡諧運動通過「平衡點」的瞬間，下列何者為真？</p>
+              <button type="button" class="quiz-option" onclick="answerQuiz(2, true, this)">A. 加速度為 0，速率達到最大值</button>
+              <button type="button" class="quiz-option" onclick="answerQuiz(2, false, this)">B. 速度為 0，回復力達到最大值</button>
+            </div>
+
+            <div>
+              <p style="font-weight: 600; margin-bottom: 6px;">Q3. 將小角度單擺的擺錘質量加倍、擺長不變，週期會如何改變？</p>
+              <button type="button" class="quiz-option" onclick="answerQuiz(3, false, this)">A. 變為原來的 $\sqrt{2}$ 倍</button>
+              <button type="button" class="quiz-option" onclick="answerQuiz(3, true, this)">B. 保持不變（與擺錘質量無關）</button>
+            </div>
+          </div>
+          <p id="quiz-feedback" style="font-family: var(--font-label); font-size: 0.98rem; color: var(--secondary); margin-top: 6px;">請點選選項立即檢視概念回饋。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PRESENTER DOCK ==================== -->
+    <nav id="deck-dock" aria-label="投影片導覽列">
+      <div class="dock-nav">
+        <button type="button" class="btn" id="btn-prev" onclick="prevSlide()">
+          <i data-lucide="chevron-left" aria-hidden="true"></i> 上一頁
+        </button>
+        <button type="button" class="btn" id="btn-next" onclick="nextSlide()">
+          下一頁 <i data-lucide="chevron-right" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="dock-dots" id="dock-dots">
+        <button type="button" class="dot-btn active" onclick="goToSlide(1)">1</button>
+        <button type="button" class="dot-btn" onclick="goToSlide(2)">2</button>
+        <button type="button" class="dot-btn" onclick="goToSlide(3)">3</button>
+        <button type="button" class="dot-btn" onclick="goToSlide(4)">4</button>
+        <button type="button" class="dot-btn" onclick="goToSlide(5)">5</button>
+        <button type="button" class="dot-btn" onclick="goToSlide(6)">6</button>
+        <button type="button" class="dot-btn" onclick="goToSlide(7)">7</button>
+        <button type="button" class="dot-btn" onclick="goToSlide(8)">8</button>
+        <button type="button" class="dot-btn" onclick="goToSlide(9)">9</button>
+        <button type="button" class="dot-btn" onclick="goToSlide(10)">10</button>
+      </div>
+      <div style="font-family: var(--font-label); font-size: 0.9rem; color: var(--on-surface-variant);">
+        鍵盤 ← / → 切換頁面 ・ 資料來源：高中選修物理 I（週期運動與簡諧運動教材）
+      </div>
+    </nav>
+
+  </main>
+</div>
+
+<script>
+  const TOTAL_SLIDES = 10;
+  let currentSlide = 1;
+  let globalTime = 0;
+  let lastFrame = performance.now();
+
+  // Slide states
+  let coverRunning = true;
+  let selectedExample = 0;
+  let s3Released = false;
+  let s3Phase = 0;
+  let s3Amp = 30;
+  let s4Play = false;
+  let s4Angle = Math.PI / 2; // starts at equilibrium
+  let s5Play = true;
+  let s5Theta = Math.PI / 4;
+  let s5Mode = 'x';
+  let s7PhiDeg = 0;
+  let s7Cursor = 0.25;
+  let s8Length = 1.0;
+  let s8Gravity = 9.8;
+  let s8Angle = 0;
+  const quizResults = {};
+
+  const EXAMPLE_DATA = [
+    {
+      kicker: `實例分析 ・ 水平理想彈簧`,
+      title: `光滑水平面上連接彈簧的木塊`,
+      desc: `木塊在不振動時停於原長位置（平衡點 x=0）。拉長或壓縮後放手，彈力恆把木塊拉向平衡位置，在光滑無摩擦的理想狀況下往復進行簡諧運動。`,
+      tag: `平衡位置：彈簧原長處 (F = 0)`
+    },
+    {
+      kicker: `實例分析 ・ 鐘擺擺動`,
+      title: `單擺在小擺角下的等時性擺動`,
+      desc: `重力沿切線方向的分力恆指向最低點（平衡位置）。當擺角很小時（θ < 5°），回復力與水平位移近似成正比，可視為簡諧運動。`,
+      tag: `平衡位置：最低點鉛垂線處`
+    },
+    {
+      kicker: `實例分析 ・ 吉他弦與鼓面`,
+      title: `彈撥琴弦與敲擊鼓面的彈性振動`,
+      desc: `撥動琴弦時，弦的張力產生指向靜止直線位置的回復力。在小振幅條件下，弦上各點作往復的簡諧振動並發出穩定音高的聲波。`,
+      tag: `平衡位置：未撥動前的張緊位置`
+    },
+    {
+      kicker: `實例分析 ・ 地震地表震動`,
+      title: `地震振幅與能量強弱的關係`,
+      desc: `地殼岩盤錯動引起地表建築或質點在原平衡點附近來回振動。簡諧運動中，振幅 R 不僅代表最大位移，也直接反映振動能量的強弱。`,
+      tag: `震度觀察：振幅愈大，能量愈強`
+    }
+  ];
+
+  // Read CSS variables safely for Canvas drawing
+  function getToken(name, fallback) {
+    const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return val || fallback;
+  }
+
+  // Proportional 16:9 viewport scaling
+  function fitStageToViewport() {
+    const stage = document.getElementById('deck-stage');
+    if (!stage) return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const scale = Math.min(vw / 1920, vh / 1080);
+    stage.style.transform = `scale(${scale})`;
+  }
+
+  window.addEventListener('resize', fitStageToViewport);
+
+  // Slide navigation
+  function goToSlide(n) {
+    if (n < 1) n = 1;
+    if (n > TOTAL_SLIDES) n = TOTAL_SLIDES;
+    currentSlide = n;
+    const slides = document.querySelectorAll('.slide');
+    slides.forEach((el) => {
+      const num = parseInt(el.getAttribute('data-slide'), 10);
+      el.classList.toggle('active', num === n);
+    });
+    const dots = document.querySelectorAll('.dot-btn');
+    dots.forEach((dot, idx) => {
+      dot.classList.toggle('active', idx + 1 === n);
+    });
+    const prevBtn = document.getElementById('btn-prev');
+    const nextBtn = document.getElementById('btn-next');
+    if (prevBtn) prevBtn.disabled = (n === 1);
+    if (nextBtn) nextBtn.disabled = (n === TOTAL_SLIDES);
+    if (n === 7) drawSlide7();
+  }
+
+  function prevSlide() { goToSlide(currentSlide - 1); }
+  function nextSlide() { goToSlide(currentSlide + 1); }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+    else if (e.key === 'Home') { e.preventDefault(); goToSlide(1); }
+    else if (e.key === 'End') { e.preventDefault(); goToSlide(TOTAL_SLIDES); }
+  });
+
+  // Helper drawing routines
+  function drawSpring(ctx, x1, x2, y, coils, amp, strokeColor) {
+    ctx.save();
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = 3;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x1, y);
+    const lead = 24;
+    const startX = x1 + lead;
+    const endX = x2 - lead;
+    ctx.lineTo(startX, y);
+    const span = Math.max(20, endX - startX);
+    for (let i = 1; i <= coils * 2; i++) {
+      const px = startX + (span * i) / (coils * 2 + 1);
+      const py = y + (i % 2 === 0 ? -amp : amp);
+      ctx.lineTo(px, py);
+    }
+    ctx.lineTo(endX, y);
+    ctx.lineTo(x2, y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawArrow(ctx, x1, y1, x2, y2, color, label) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 6) return;
+    const ang = Math.atan2(dy, dx);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    const head = 12;
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - head * Math.cos(ang - 0.45), y2 - head * Math.sin(ang - 0.45));
+    ctx.lineTo(x2 - head * Math.cos(ang + 0.45), y2 - head * Math.sin(ang + 0.45));
+    ctx.closePath();
+    ctx.fill();
+    if (label) {
+      ctx.font = `700 18px "Geist Mono", "Noto Sans TC", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(label, (x1 + x2) / 2, y1 - 12);
+    }
+    ctx.restore();
+  }
+
+  // Slide 1 Cover simulation
+  function toggleCoverAnim() {
+    coverRunning = !coverRunning;
+    const lbl = document.getElementById('cover-anim-label');
+    if (lbl) lbl.textContent = coverRunning ? `暫停預覽動畫` : `繼續預覽動畫`;
+  }
+
+  function drawCover(t) {
+    const c = document.getElementById('canvas-cover');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    const w = c.width, h = c.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const ink = getToken('--on-surface', '#17181a');
+    const petrol = getToken('--data-1', '#1f4e5f');
+    const gold = getToken('--data-2', '#d99000');
+    const muted = getToken('--on-surface-variant', '#56585c');
+    const grid = getToken('--outline-variant', '#dedad0');
+
+    const cx = w * 0.5, cy = 220, R = 140;
+    const theta = t * 1.4;
+    const px = cx + R * Math.cos(theta);
+    const py = cy - R * Math.sin(theta);
+
+    // Parallel light rays
+    ctx.strokeStyle = grid;
+    ctx.setLineDash([5, 5]);
+    ctx.lineWidth = 1.5;
+    for (let lx = cx - R; lx <= cx + R; lx += 56) {
+      ctx.beginPath();
+      ctx.moveTo(lx, 40);
+      ctx.lineTo(lx, 430);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // Reference circle
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Axes
+    ctx.strokeStyle = muted;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx - R - 30, cy); ctx.lineTo(cx + R + 30, cy);
+    ctx.moveTo(cx, cy - R - 20); ctx.lineTo(cx, cy + R + 20);
+    ctx.stroke();
+
+    // Radius vector & projection line
+    ctx.strokeStyle = petrol;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+
+    ctx.strokeStyle = gold;
+    ctx.setLineDash([6, 4]);
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, 495); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Point P on circle
+    ctx.fillStyle = petrol;
+    ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = ink;
+    ctx.font = `700 18px "Geist Mono", sans-serif`;
+    ctx.fillText(`P(t)`, px + 14, py - 10);
+
+    // Lower horizontal spring block Q
+    const floorY = 530;
+    ctx.fillStyle = ink;
+    ctx.fillRect(60, 440, 14, 90);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(60, floorY); ctx.lineTo(w - 60, floorY); ctx.stroke();
+
+    drawSpring(ctx, 74, px - 34, 495, 10, 16, petrol);
+    ctx.fillStyle = gold;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2.5;
+    ctx.fillRect(px - 34, 460, 68, 70);
+    ctx.strokeRect(px - 34, 460, 68, 70);
+    ctx.fillStyle = ink;
+    ctx.textAlign = 'center';
+    ctx.fillText(`Q`, px, 502);
+    ctx.font = `600 16px "Geist Mono", sans-serif`;
+    ctx.fillStyle = muted;
+    ctx.fillText(`O (x=0)`, cx, floorY + 26);
+    ctx.fillText(`-R`, cx - R, floorY + 26);
+    ctx.fillText(`+R`, cx + R, floorY + 26);
+  }
+
+  // Slide 2 Examples
+  function selectExample(idx) {
+    selectedExample = idx;
+    for (let i = 0; i < 4; i++) {
+      const card = document.getElementById(`ex-card-${i}`);
+      if (card) card.classList.toggle('selected', i === idx);
+    }
+    const d = EXAMPLE_DATA[idx];
+    const kicker = document.getElementById('ex-kicker');
+    const title = document.getElementById('ex-title');
+    const desc = document.getElementById('ex-desc');
+    const tag = document.getElementById('ex-physics-tag');
+    if (kicker) kicker.textContent = d.kicker;
+    if (title) title.textContent = d.title;
+    if (desc) desc.textContent = d.desc;
+    if (tag) tag.textContent = d.tag;
+  }
+
+  function drawSlide2(t) {
+    const c = document.getElementById('canvas-examples');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    const w = c.width, h = c.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const ink = getToken('--on-surface', '#17181a');
+    const petrol = getToken('--data-1', '#1f4e5f');
+    const gold = getToken('--data-2', '#d99000');
+    const red = getToken('--data-4', '#b84a39');
+    const muted = getToken('--on-surface-variant', '#56585c');
+    const cx = w / 2, cy = h / 2;
+
+    if (selectedExample === 0) {
+      // Horizontal spring
+      const x = 180 * Math.cos(t * 2.2);
+      ctx.fillStyle = ink;
+      ctx.fillRect(60, cy - 90, 18, 170);
+      ctx.strokeStyle = ink; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(60, cy + 80); ctx.lineTo(w - 60, cy + 80); ctx.stroke();
+      ctx.setLineDash([6, 6]); ctx.strokeStyle = muted;
+      ctx.beginPath(); ctx.moveTo(cx, cy - 110); ctx.lineTo(cx, cy + 120); ctx.stroke();
+      ctx.setLineDash([]);
+      drawSpring(ctx, 78, cx + x - 45, cy + 35, 11, 20, petrol);
+      ctx.fillStyle = gold; ctx.strokeStyle = ink; ctx.lineWidth = 3;
+      ctx.fillRect(cx + x - 45, cy - 10, 90, 90);
+      ctx.strokeRect(cx + x - 45, cy - 10, 90, 90);
+      if (Math.abs(x) > 15) drawArrow(ctx, cx + x, cy - 35, cx + x - x * 0.55, cy - 35, red, `回復力 F`);
+      ctx.fillStyle = ink; ctx.font = `600 18px "Geist Mono", sans-serif`; ctx.textAlign = 'center';
+      ctx.fillText(`平衡位置 x = 0`, cx, cy + 145);
+    } else if (selectedExample === 1) {
+      // Pendulum
+      const pivotY = 80, len = 340;
+      const theta = 0.24 * Math.cos(t * 2.0);
+      const bx = cx + len * Math.sin(theta);
+      const by = pivotY + len * Math.cos(theta);
+      ctx.fillStyle = ink; ctx.fillRect(cx - 120, pivotY - 12, 240, 12);
+      ctx.setLineDash([6, 6]); ctx.strokeStyle = muted; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx, pivotY); ctx.lineTo(cx, pivotY + len + 45); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = ink; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx, pivotY); ctx.lineTo(bx, by); ctx.stroke();
+      ctx.fillStyle = petrol; ctx.beginPath(); ctx.arc(bx, by, 28, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = ink; ctx.stroke();
+      if (Math.abs(theta) > 0.03) drawArrow(ctx, bx, by, bx - Math.sin(theta) * 280, by, red, `切線回復力`);
+      ctx.fillStyle = ink; ctx.font = `600 18px "Geist Mono", sans-serif`; ctx.textAlign = 'center';
+      ctx.fillText(`最低點即為平衡位置`, cx, pivotY + len + 75);
+    } else if (selectedExample === 2) {
+      // Vibrating guitar string
+      const amp = 85 * Math.sin(t * 4.5);
+      ctx.fillStyle = ink;
+      ctx.fillRect(80, cy - 40, 16, 80);
+      ctx.fillRect(w - 96, cy - 40, 16, 80);
+      ctx.setLineDash([6, 6]); ctx.strokeStyle = muted; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(96, cy); ctx.lineTo(w - 96, cy); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = petrol; ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(96, cy);
+      ctx.quadraticCurveTo(cx, cy + amp * 2, w - 96, cy);
+      ctx.stroke();
+      ctx.fillStyle = gold;
+      ctx.beginPath(); ctx.arc(cx, cy + amp, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = ink; ctx.font = `600 18px "Geist Mono", sans-serif`; ctx.textAlign = 'center';
+      ctx.fillText(`琴弦張力提供垂直於靜止軸的回復力`, cx, cy + 160);
+    } else {
+      // Seismic wave / amplitude comparison
+      const amp1 = 28, amp2 = 95;
+      ctx.strokeStyle = muted; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(80, 180); ctx.lineTo(w - 80, 180); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(80, 420); ctx.lineTo(w - 80, 420); ctx.stroke();
+      ctx.strokeStyle = petrol; ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let px = 80; px <= w - 80; px += 4) {
+        const py = 180 + amp1 * Math.sin((px - 80) * 0.03 - t * 4);
+        if (px === 80) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.strokeStyle = red; ctx.lineWidth = 4;
+      ctx.beginPath();
+      for (let px = 80; px <= w - 80; px += 4) {
+        const py = 420 + amp2 * Math.sin((px - 80) * 0.03 - t * 4);
+        if (px === 80) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.fillStyle = ink; ctx.font = `700 18px "Noto Sans TC", sans-serif`;
+      ctx.fillText(`小振幅：震動輕微、能量較低`, 90, 120);
+      ctx.fillStyle = red;
+      ctx.fillText(`大振幅：震動劇烈、能量較強`, 90, 300);
+    }
+  }
+
+  // Slide 3 Definition F = -kx
+  function updateSlide3() {
+    const sx = document.getElementById('slider-s3-x');
+    const sk = document.getElementById('slider-s3-k');
+    if (!sx || !sk) return;
+    if (s3Released) {
+      s3Released = false;
+      const btn = document.getElementById('btn-s3-release');
+      if (btn) btn.textContent = `放手自由振盪`;
+    }
+    const xCm = parseFloat(sx.value);
+    const k = parseFloat(sk.value);
+    s3Amp = xCm;
+    renderSlide3Values(xCm, k);
+  }
+
+  function toggleSlide3Release() {
+    const sx = document.getElementById('slider-s3-x');
+    const btn = document.getElementById('btn-s3-release');
+    if (!sx || !btn) return;
+    s3Released = !s3Released;
+    if (s3Released) {
+      s3Amp = Math.abs(parseFloat(sx.value)) < 5 ? 30 : parseFloat(sx.value);
+      s3Phase = 0;
+      btn.textContent = `停止振盪`;
+    } else {
+      btn.textContent = `放手自由振盪`;
+    }
+  }
+
+  function renderSlide3Values(xCm, k) {
+    const xm = xCm / 100;
+    const f = -k * xm;
+    const vx = document.getElementById('val-s3-x');
+    const vk = document.getElementById('val-s3-k');
+    const stx = document.getElementById('stat-s3-x');
+    const stf = document.getElementById('stat-s3-f');
+    const sta = document.getElementById('stat-s3-a');
+    const signX = xm > 0 ? `+` : ``;
+    const signF = f > 0 ? `+` : ``;
+    if (vx) vx.textContent = `${xCm > 0 ? '+' : ''}${Math.round(xCm)} cm`;
+    if (vk) vk.textContent = `${k} N/m`;
+    if (stx) stx.textContent = `${signX}${xm.toFixed(2)} m`;
+    if (stf) stf.textContent = `${signF}${f.toFixed(2)} N`;
+    if (sta) sta.textContent = `${signF}${f.toFixed(2)} m/s²`;
+  }
+
+  function drawSlide3(dt) {
+    const c = document.getElementById('canvas-s3');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    const w = c.width, h = c.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const sx = document.getElementById('slider-s3-x');
+    const sk = document.getElementById('slider-s3-k');
+    const k = sk ? parseFloat(sk.value) : 20;
+    let xCm = sx ? parseFloat(sx.value) : 30;
+    if (s3Released) {
+      s3Phase += dt * Math.sqrt(k) * 0.55;
+      xCm = s3Amp * Math.cos(s3Phase);
+      renderSlide3Values(xCm, k);
+    }
+
+    const ink = getToken('--on-surface', '#17181a');
+    const petrol = getToken('--data-1', '#1f4e5f');
+    const gold = getToken('--data-2', '#d99000');
+    const red = getToken('--data-4', '#b84a39');
+    const muted = getToken('--on-surface-variant', '#56585c');
+
+    const cx = w * 0.54;
+    const cy = h * 0.54;
+    const px = cx + (xCm / 40) * 210;
+
+    // Wall & floor
+    ctx.fillStyle = ink; ctx.fillRect(60, cy - 90, 16, 160);
+    ctx.strokeStyle = ink; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(60, cy + 70); ctx.lineTo(w - 50, cy + 70); ctx.stroke();
+
+    // Equilibrium O line
+    ctx.setLineDash([6, 6]); ctx.strokeStyle = muted; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx, cy - 150); ctx.lineTo(cx, cy + 105); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = ink; ctx.font = `700 18px "Geist Mono", sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText(`O (x = 0)`, cx, cy + 132);
+
+    // Spring + Block
+    drawSpring(ctx, 76, px - 40, cy + 30, 11, 18, petrol);
+    ctx.fillStyle = gold; ctx.strokeStyle = ink; ctx.lineWidth = 3;
+    ctx.fillRect(px - 40, cy - 10, 80, 80);
+    ctx.strokeRect(px - 40, cy - 10, 80, 80);
+    ctx.fillStyle = ink; ctx.fillText(`m`, px, cy + 36);
+
+    // Displacement arrow x from O to px
+    if (Math.abs(px - cx) > 8) {
+      drawArrow(ctx, cx, cy - 110, px, cy - 110, petrol, `位移 x`);
+    }
+    // Restoring force arrow F
+    const fLen = -(xCm / 40) * (k / 25) * 110;
+    if (Math.abs(fLen) > 8) {
+      drawArrow(ctx, px, cy - 45, px + fLen, cy - 45, red, `回復力 F = -kx`);
+    }
+  }
+
+  // Slide 4 Qualitative positions
+  const S4_ANGLES = [Math.PI, 2 * Math.PI / 3, Math.PI / 2, Math.PI / 3, 0];
+  function setSlide4Pos(idx) {
+    s4Play = false;
+    const btn = document.getElementById('btn-s4-play');
+    if (btn) btn.textContent = `連續振盪`;
+    s4Angle = S4_ANGLES[idx];
+    for (let i = 0; i < 5; i++) {
+      const b = document.getElementById(`s4-pos-${i}`);
+      const r = document.getElementById(`row-s4-${i}`);
+      if (b) b.classList.toggle('active-tab', i === idx);
+      if (r) r.classList.toggle('active-row', i === idx);
+    }
+  }
+
+  function toggleSlide4Play() {
+    s4Play = !s4Play;
+    const btn = document.getElementById('btn-s4-play');
+    if (btn) btn.textContent = s4Play ? `暫停` : `連續振盪`;
+  }
+
+  function drawSlide4(dt) {
+    const c = document.getElementById('canvas-s4');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    const w = c.width, h = c.height;
+    ctx.clearRect(0, 0, w, h);
+
+    if (s4Play) s4Angle += dt * 1.6;
+    const cosA = Math.cos(s4Angle);
+    const sinA = Math.sin(s4Angle);
+
+    const ink = getToken('--on-surface', '#17181a');
+    const petrol = getToken('--data-1', '#1f4e5f');
+    const gold = getToken('--data-2', '#d99000');
+    const green = getToken('--data-3', '#2b6e52');
+    const red = getToken('--data-4', '#b84a39');
+    const muted = getToken('--on-surface-variant', '#56585c');
+
+    const cx = w * 0.55, cy = h * 0.58, R = 220;
+    const px = cx + R * cosA;
+
+    // Wall & track
+    ctx.fillStyle = ink; ctx.fillRect(60, cy - 85, 16, 155);
+    ctx.strokeStyle = ink; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(60, cy + 70); ctx.lineTo(w - 50, cy + 70); ctx.stroke();
+
+    // Markers -R, O, +R
+    ctx.setLineDash([5, 5]); ctx.strokeStyle = muted; ctx.lineWidth = 1.5;
+    [cx - R, cx, cx + R].forEach((mx) => {
+      ctx.beginPath(); ctx.moveTo(mx, cy - 130); ctx.lineTo(mx, cy + 95); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    ctx.fillStyle = ink; ctx.font = `600 18px "Geist Mono", sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText(`-R (左端點)`, cx - R, cy + 120);
+    ctx.fillText(`O (平衡點)`, cx, cy + 120);
+    ctx.fillText(`+R (右端點)`, cx + R, cy + 120);
+
+    drawSpring(ctx, 76, px - 38, cy + 30, 11, 18, petrol);
+    ctx.fillStyle = gold; ctx.strokeStyle = ink; ctx.lineWidth = 3;
+    ctx.fillRect(px - 38, cy - 10, 76, 80);
+    ctx.strokeRect(px - 38, cy - 10, 76, 80);
+
+    // Velocity vector v = -sin(theta)
+    const vx = -sinA * 145;
+    if (Math.abs(vx) > 8) drawArrow(ctx, px, cy - 40, px + vx, cy - 40, green, `速度 v`);
+    // Acceleration vector a = -cos(theta)
+    const ax = -cosA * 145;
+    if (Math.abs(ax) > 8) drawArrow(ctx, px, cy - 95, px + ax, cy - 95, red, `加速度 a`);
+  }
+
+  // Slide 5 Reference Circle Projection
+  function setProjMode(mode) {
+    s5Mode = mode;
+    ['x', 'v', 'a'].forEach((m) => {
+      const b = document.getElementById(`proj-mode-${m}`);
+      if (b) b.classList.toggle('active-tab', m === mode);
+    });
+  }
+
+  function toggleSlide5Play() {
+    s5Play = !s5Play;
+    const b = document.getElementById('btn-s5-play');
+    if (b) b.textContent = s5Play ? `暫停` : `播放`;
+  }
+
+  function scrubSlide5Theta(deg) {
+    s5Play = false;
+    const b = document.getElementById('btn-s5-play');
+    if (b) b.textContent = `播放`;
+    s5Theta = (parseFloat(deg) * Math.PI) / 180;
+    const lbl = document.getElementById('val-s5-theta');
+    if (lbl) lbl.textContent = `${Math.round(deg)}°`;
+  }
+
+  function drawSlide5(dt) {
+    const c = document.getElementById('canvas-s5');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    const w = c.width, h = c.height;
+    ctx.clearRect(0, 0, w, h);
+
+    if (s5Play) {
+      s5Theta = (s5Theta + dt * 1.1) % (Math.PI * 2);
+      const deg = Math.round((s5Theta * 180) / Math.PI);
+      const sl = document.getElementById('slider-s5-theta');
+      const lbl = document.getElementById('val-s5-theta');
+      if (sl) sl.value = deg;
+      if (lbl) lbl.textContent = `${deg}°`;
+    }
+
+    const ink = getToken('--on-surface', '#17181a');
+    const petrol = getToken('--data-1', '#1f4e5f');
+    const gold = getToken('--data-2', '#d99000');
+    const red = getToken('--data-4', '#b84a39');
+    const muted = getToken('--on-surface-variant', '#56585c');
+
+    const cx = w * 0.5, cy = 195, R = 150;
+    const px = cx + R * Math.cos(s5Theta);
+    const py = cy - R * Math.sin(s5Theta);
+    const lineY = 425;
+
+    // Reference Circle & Axes
+    ctx.strokeStyle = ink; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = muted; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx - R - 40, cy); ctx.lineTo(cx + R + 40, cy);
+    ctx.moveTo(cx, cy - R - 30); ctx.lineTo(cx, cy + R + 30);
+    ctx.stroke();
+
+    // Angle arc
+    ctx.strokeStyle = petrol; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, 38, -s5Theta, 0); ctx.stroke();
+    ctx.fillStyle = ink; ctx.font = `600 18px "Geist Mono", sans-serif`;
+    ctx.fillText(`θ = ωt`, cx + 46, cy - 12);
+
+    // Radius line + drop projection line
+    ctx.strokeStyle = ink; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+    ctx.setLineDash([6, 4]); ctx.strokeStyle = gold; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, lineY); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Particle P
+    ctx.fillStyle = petrol;
+    ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2); ctx.fill();
+
+    // Projection track Q
+    ctx.strokeStyle = ink; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(cx - R - 40, lineY); ctx.lineTo(cx + R + 40, lineY); ctx.stroke();
+    ctx.fillStyle = gold; ctx.strokeStyle = ink; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(px, lineY, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Vector according to s5Mode
+    if (s5Mode === 'x') {
+      drawArrow(ctx, cx, lineY + 42, px, lineY + 42, petrol, `x = R cosθ`);
+    } else if (s5Mode === 'v') {
+      const vx = -Math.sin(s5Theta) * 130;
+      const vy = -Math.cos(s5Theta) * 130;
+      drawArrow(ctx, px, py, px + vx, py + vy, gold, `切線速度 v`);
+      drawArrow(ctx, px, lineY + 42, px + vx, lineY + 42, gold, `投影速度 vx = -Rω sinθ`);
+    } else {
+      const ax = -Math.cos(s5Theta) * 130;
+      const ay = Math.sin(s5Theta) * 130;
+      drawArrow(ctx, px, py, px + ax, py + ay, red, `向心加速度 ac`);
+      drawArrow(ctx, px, lineY + 42, px + ax, lineY + 42, red, `投影加速度 ax = -Rω² cosθ`);
+    }
+
+    ctx.fillStyle = muted; ctx.textAlign = 'center';
+    ctx.fillText(`-R`, cx - R, lineY + 26);
+    ctx.fillText(`O`, cx, lineY + 26);
+    ctx.fillText(`+R`, cx + R, lineY + 26);
+  }
+
+  // Slide 6 Calculator
+  function updateSlide6() {
+    const sm = document.getElementById('slider-s6-m');
+    const sk = document.getElementById('slider-s6-k');
+    const sr = document.getElementById('slider-s6-r');
+    if (!sm || !sk || !sr) return;
+    const m = parseFloat(sm.value);
+    const k = parseFloat(sk.value);
+    const R = parseFloat(sr.value);
+    const w = Math.sqrt(k / m);
+    const T = (2 * Math.PI) / w;
+    const vmax = R * w;
+    const amax = R * w * w;
+    document.getElementById('val-s6-m').textContent = `${m.toFixed(1)} kg`;
+    document.getElementById('val-s6-k').textContent = `${k} N/m`;
+    document.getElementById('val-s6-r').textContent = `${R.toFixed(2)} m`;
+    document.getElementById('out-s6-w').textContent = `${w.toFixed(2)} rad/s`;
+    document.getElementById('out-s6-t').textContent = `${T.toFixed(3)} s`;
+    document.getElementById('out-s6-vmax').textContent = `${vmax.toFixed(2)} m/s`;
+    document.getElementById('out-s6-amax').textContent = `${amax.toFixed(1)} m/s²`;
+  }
+
+  // Slide 7 Function Graphs
+  function setPhase(deg) {
+    s7PhiDeg = deg;
+    const b0 = document.getElementById('btn-phi-0');
+    const b90 = document.getElementById('btn-phi-90');
+    if (b0) b0.classList.toggle('active-tab', deg === 0);
+    if (b90) b90.classList.toggle('active-tab', deg === -90);
+    drawSlide7();
+  }
+
+  function updateSlide7Cursor(val) {
+    s7Cursor = parseFloat(val);
+    const lbl = document.getElementById('val-s7-t');
+    if (lbl) lbl.textContent = `${s7Cursor.toFixed(2)} T`;
+    drawSlide7();
+  }
+
+  function drawSlide7() {
+    const c = document.getElementById('canvas-s7');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    const w = c.width, h = c.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const ink = getToken('--on-surface', '#17181a');
+    const petrol = getToken('--data-1', '#1f4e5f');
+    const gold = getToken('--data-2', '#d99000');
+    const red = getToken('--data-4', '#b84a39');
+    const grid = getToken('--outline-variant', '#dedad0');
+    const muted = getToken('--on-surface-variant', '#56585c');
+
+    const padL = 75, padR = 30, plotW = w - padL - padR;
+    const phi = (s7PhiDeg * Math.PI) / 180;
+    const bands = [
+      { y0: 85, amp: 52, color: petrol, label: `位置 x(t)`, fn: (ang) => Math.cos(ang + phi) },
+      { y0: 255, amp: 52, color: gold, label: `速度 vx(t)`, fn: (ang) => -Math.sin(ang + phi) },
+      { y0: 425, amp: 52, color: red, label: `加速度 ax(t)`, fn: (ang) => -Math.cos(ang + phi) }
+    ];
+
+    // Vertical quarter-period ticks
+    ctx.font = `500 14px "Geist Mono", sans-serif`;
+    for (let q = 0; q <= 8; q++) {
+      const gx = padL + (plotW * q) / 8;
+      ctx.strokeStyle = grid; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(gx, 20); ctx.lineTo(gx, h - 30); ctx.stroke();
+      ctx.setLineDash([]);
+      if (q % 2 === 0) {
+        ctx.fillStyle = muted; ctx.textAlign = 'center';
+        ctx.fillText(`${q / 4 === 0 ? '0' : (q / 4) + 'T'}`, gx, h - 8);
+      }
+    }
+
+    bands.forEach((b) => {
+      ctx.strokeStyle = ink; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(padL, b.y0); ctx.lineTo(w - padR, b.y0); ctx.stroke();
+      ctx.fillStyle = b.color; ctx.font = `700 16px "Noto Sans TC", sans-serif`; ctx.textAlign = 'left';
+      ctx.fillText(b.label, padL + 6, b.y0 - b.amp - 8);
+
+      ctx.strokeStyle = b.color; ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      for (let i = 0; i <= 240; i++) {
+        const tFrac = (i / 240) * 2;
+        const ang = tFrac * Math.PI * 2;
+        const px = padL + (plotW * i) / 240;
+        const py = b.y0 - b.amp * b.fn(ang);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      const curAng = s7Cursor * Math.PI * 2;
+      const cx = padL + (plotW * s7Cursor) / 2;
+      const cy = b.y0 - b.amp * b.fn(curAng);
+      ctx.fillStyle = b.color;
+      ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Cursor vertical line
+    const curX = padL + (plotW * s7Cursor) / 2;
+    ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.setLineDash([5, 3]);
+    ctx.beginPath(); ctx.moveTo(curX, 20); ctx.lineTo(curX, h - 30); ctx.stroke();
+    ctx.setLineDash([]);
+
+    const angNow = s7Cursor * Math.PI * 2;
+    document.getElementById('out-s7-x').textContent = Math.cos(angNow + phi).toFixed(2);
+    document.getElementById('out-s7-v').textContent = (-Math.sin(angNow + phi)).toFixed(2);
+    document.getElementById('out-s7-a').textContent = (-Math.cos(angNow + phi)).toFixed(2);
+  }
+
+  // Slide 8 Pendulum
+  function updateSlide8() {
+    const sl = document.getElementById('slider-s8-l');
+    const sg = document.getElementById('select-s8-g');
+    if (!sl || !sg) return;
+    s8Length = parseFloat(sl.value);
+    s8Gravity = parseFloat(sg.value);
+    const T = 2 * Math.PI * Math.sqrt(s8Length / s8Gravity);
+    document.getElementById('val-s8-l').textContent = `${s8Length.toFixed(1)} m`;
+    document.getElementById('out-s8-t').textContent = `T = ${T.toFixed(2)} s`;
+  }
+
+  function drawSlide8(dt) {
+    const c = document.getElementById('canvas-s8');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    const w = c.width, h = c.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const omega = Math.sqrt(s8Gravity / s8Length);
+    s8Angle += dt * omega;
+    const theta = 0.18 * Math.cos(s8Angle); // small angle approximation
+
+    const ink = getToken('--on-surface', '#17181a');
+    const petrol = getToken('--data-1', '#1f4e5f');
+    const gold = getToken('--data-2', '#d99000');
+    const red = getToken('--data-4', '#b84a39');
+    const muted = getToken('--on-surface-variant', '#56585c');
+
+    const cx = w / 2, pivotY = 55;
+    const pxLen = 135 + s8Length * 115;
+    const bx = cx + pxLen * Math.sin(theta);
+    const by = pivotY + pxLen * Math.cos(theta);
+
+    // Ceiling
+    ctx.fillStyle = ink; ctx.fillRect(cx - 140, pivotY - 12, 280, 12);
+    // Vertical reference
+    ctx.setLineDash([6, 6]); ctx.strokeStyle = muted; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx, pivotY); ctx.lineTo(cx, pivotY + pxLen + 45); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // String & bob
+    ctx.strokeStyle = ink; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(cx, pivotY); ctx.lineTo(bx, by); ctx.stroke();
+    ctx.fillStyle = petrol; ctx.beginPath(); ctx.arc(bx, by, 24, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = ink; ctx.stroke();
+
+    // Gravity & tangent force arrows
+    drawArrow(ctx, bx, by, bx, by + 75, gold, `mg`);
+    if (Math.abs(theta) > 0.02) {
+      drawArrow(ctx, bx, by, bx - Math.sin(theta) * 320, by + Math.cos(theta) * 18, red, `-mg sinθ`);
+    }
+    ctx.fillStyle = ink; ctx.font = `600 17px "Geist Mono", sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText(`ℓ = ${s8Length.toFixed(1)} m   |   g = ${s8Gravity} m/s²`, cx, h - 18);
+  }
+
+  // Slide 9 Worked example steps + Earth/Moon comparison canvas
+  function revealExampleStep(step) {
+    const box = document.getElementById('ex-solution-box');
+    if (!box) return;
+    if (step === 1) {
+      box.innerHTML = `<strong>(1) 求彈簧力常數 $k$：</strong><br>由 $T = 2\\pi\\sqrt{\\frac{m}{k}} \\Rightarrow \\frac{\\pi}{5} = 2\\pi\\sqrt{\\frac{1}{k}}$<br>兩邊消去 $\\pi$ 並平方：$\\frac{1}{25} = \\frac{4}{k} \\implies k = \\mathbf{100\\text{ N/m}}$。`;
+    } else if (step === 2) {
+      box.innerHTML = `<strong>(2) 端點處彈力量值：</strong><br>端點處位移量值為最大振幅 $R = 0.50\\text{ m}$，故所受彈力：<br>$F_{\\max} = kR = 100 \\times 0.50 = \\mathbf{50\\text{ N}}$。`;
+    } else {
+      box.innerHTML = `<strong>(3) 距平衡點 $25\\text{ cm}$ 至平衡點的最少時間：</strong><br>利用參考圓：$\\cos\\theta = \\frac{25}{50} = \\frac{1}{2} \\Rightarrow \\theta = 60^\\circ$；至平衡點為 $\\theta = 90^\\circ$。<br>共轉過 $30^\\circ$，所需時間 $= \\frac{30^\\circ}{360^\\circ} T = \\frac{1}{12} \\times \\frac{\\pi}{5} = \\mathbf{\\frac{\\pi}{60}\\text{ s}}$。`;
+    }
+    if (typeof renderMathInElement === 'function') {
+      renderMathInElement(box, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });
+    }
+  }
+
+  function drawSlide9(t) {
+    const c = document.getElementById('canvas-s9');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    const w = c.width, h = c.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const ink = getToken('--on-surface', '#17181a');
+    const petrol = getToken('--data-1', '#1f4e5f');
+    const gold = getToken('--data-2', '#d99000');
+
+    // Left: Earth pendulum (fast); Right: Moon pendulum (sqrt(6) slower)
+    const eX = w * 0.28, mX = w * 0.72, pivY = 30, len = 145;
+    const angE = 0.25 * Math.cos(t * 2.45);
+    const angM = 0.25 * Math.cos(t * (2.45 / Math.sqrt(6)));
+
+    ctx.fillStyle = ink; ctx.font = `700 16px "Noto Sans TC", sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText(`地球單擺 (g = 9.8)`, eX, h - 10);
+    ctx.fillText(`月球單擺 (g/6，週期變慢 √6 倍)`, mX, h - 10);
+
+    [[eX, angE, petrol], [mX, angM, gold]].forEach(([cx, ang, col]) => {
+      const bx = cx + len * Math.sin(ang);
+      const by = pivY + len * Math.cos(ang);
+      ctx.strokeStyle = ink; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(cx, pivY); ctx.lineTo(bx, by); ctx.stroke();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(bx, by, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.stroke();
+    });
+  }
+
+  // Slide 10 Quiz
+  function answerQuiz(qNum, isCorrect, btnEl) {
+    const parent = btnEl.parentElement;
+    if (parent) {
+      const btns = parent.querySelectorAll('.quiz-option');
+      btns.forEach((b) => { b.classList.remove('correct', 'wrong'); });
+    }
+    btnEl.classList.add(isCorrect ? 'correct' : 'wrong');
+    quizResults[qNum] = isCorrect;
+    const answered = Object.keys(quizResults).length;
+    const correctCount = Object.values(quizResults).filter(Boolean).length;
+    const badge = document.getElementById('quiz-score-badge');
+    const fb = document.getElementById('quiz-feedback');
+    if (badge) badge.textContent = `已作答 ${answered} / 3 題 ・ 答對 ${correctCount} 題`;
+    if (fb) fb.textContent = isCorrect ? `第 ${qNum} 題答對！概念相當清晰。` : `第 ${qNum} 題再想一想：檢查恢復力方向或週期公式與哪些變量有關。`;
+  }
+
+  // Single unified animation loop
+  function tick(now) {
+    const dt = Math.min(0.05, (now - lastFrame) / 1000);
+    lastFrame = now;
+    if (coverRunning) globalTime += dt;
+
+    if (currentSlide === 1) drawCover(globalTime);
+    else if (currentSlide === 2) drawSlide2(now / 1000);
+    else if (currentSlide === 3) drawSlide3(dt);
+    else if (currentSlide === 4) drawSlide4(dt);
+    else if (currentSlide === 5) drawSlide5(dt);
+    else if (currentSlide === 8) drawSlide8(dt);
+    else if (currentSlide === 9) drawSlide9(now / 1000);
+
+    requestAnimationFrame(tick);
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    fitStageToViewport();
+    goToSlide(1);
+    updateSlide3();
+    updateSlide6();
+    updateSlide8();
+    drawSlide7();
+
+    if (typeof lucide !== 'undefined' && lucide.createIcons) {
+      lucide.createIcons();
+    }
+    if (typeof renderMathInElement === 'function') {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false }
+        ],
+        throwOnError: false
+      });
+    }
+    requestAnimationFrame(tick);
+  });
+</script>
+</body>
+</html>
